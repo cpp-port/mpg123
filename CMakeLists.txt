@@ -248,6 +248,12 @@ set_target_properties(${PROJECT_NAME} PROPERTIES LINKER_LANGUAGE CXX)
 target_compile_definitions(${PROJECT_NAME} PRIVATE ${mpg123_compile_definitions})
 target_compile_definitions(static_${PROJECT_NAME} PRIVATE ${mpg123_compile_definitions})
 
+# Keep the library and its consumers on the same large-file ABI on Solaris.
+if(__SUNOS__)
+    target_compile_definitions(${PROJECT_NAME} PUBLIC _FILE_OFFSET_BITS=64)
+    target_compile_definitions(static_${PROJECT_NAME} PUBLIC _FILE_OFFSET_BITS=64)
+endif()
+
 
 if (${WIN32})
 
@@ -309,6 +315,9 @@ list(APPEND library_include_directories ${CMAKE_CURRENT_SOURCE_DIR}/src/libmpg12
 list(APPEND library_include_directories ${CMAKE_CURRENT_SOURCE_DIR}/../../../operating_system/operating_system-${PLATFORM_NAME}/configuration/${PROJECT_NAME})
 
 
+
+target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(static_${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${library_include_directories})
 target_include_directories(static_${PROJECT_NAME} PRIVATE ${library_include_directories})

@@ -193,9 +193,17 @@ size_t unintr_write(int fd, void const *buffer, size_t bytes)
    size_t written = 0;
    while(bytes)
    {
+#if defined(_WIN32) && !defined(__CYGWIN__)
       ssize_t part = _write(fd, (char*)buffer+written, (unsigned int) bytes);
-      if(part < 0 && errno != EINTR)
+#else
+      ssize_t part = write(fd, (char*)buffer+written, bytes);
+#endif
+      if(part < 0)
+      {
+         if(errno == EINTR) continue;
          break;
+      }
+      if(part == 0) break;
       bytes   -= part;
       written += part;
    }
@@ -208,9 +216,17 @@ size_t unintr_read(int fd, void *buffer, size_t bytes)
    size_t got = 0;
    while(bytes)
    {
+#if defined(_WIN32) && !defined(__CYGWIN__)
       ssize_t part = _read(fd, (char*)buffer+got, (unsigned int) bytes);
-      if(part < 0 && errno != EINTR)
+#else
+      ssize_t part = read(fd, (char*)buffer+got, bytes);
+#endif
+      if(part < 0)
+      {
+         if(errno == EINTR) continue;
          break;
+      }
+      if(part == 0) break;
       bytes -= part;
       got   += part;
    }
